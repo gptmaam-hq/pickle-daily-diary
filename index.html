@@ -268,7 +268,6 @@
   /* ── overlays & sheets ──────────────────── */
   .overlay{position:fixed; inset:0; z-index:60; display:flex; justify-content:center; align-items:flex-end;}
   #editOverlay{z-index:70;}
-  #exportOverlay{z-index:74;}
   .overlay .scrim{
     position:absolute; inset:0; background:var(--scrim); opacity:0;
     transition:opacity .22s ease-out;
@@ -403,37 +402,6 @@
   .confirm-row span{font-size:13.5px; font-weight:600; color:var(--quiet); margin-right:auto;}
   .confirm-row .btn{width:auto; flex:0 0 auto; min-width:72px;}
 
-  /* ── export sheet ───────────────────────── */
-  .export-format{
-    display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:6px;
-    margin-top:6px; padding:4px; border-radius:14px; background:var(--fill);
-  }
-  .fmt-btn{
-    min-height:46px; padding:6px 8px; border:0; border-radius:10px; background:transparent;
-    color:var(--quiet); font-family:var(--body); font-size:13px; font-weight:700; line-height:1.3;
-    cursor:pointer; word-break:keep-all;
-  }
-  .fmt-btn[aria-selected="true"]{background:var(--key); color:var(--on-key);}
-  .export-preview{
-    margin-top:14px; border-radius:16px; overflow:hidden; border:1px solid var(--line);
-    background:var(--frame); display:flex; justify-content:center;
-  }
-  .export-preview img{display:block; max-width:100%; max-height:44dvh; height:auto; width:auto;}
-  .export-preview.is-reels img{max-height:40dvh;}
-  .export-meta{margin:8px 0 0; text-align:center; font-family:var(--mono); font-size:11.5px; letter-spacing:.02em; color:var(--quiet);}
-  .export-meta[role="status"]:empty{margin:0;}
-  .export-actions{display:flex; flex-direction:column; gap:8px; margin-top:10px;}
-  .export-block{margin-top:16px; display:flex; flex-direction:column; gap:8px; min-width:0;}
-  .export-label{font-size:13px; font-weight:600; color:var(--quiet);}
-  .export-text{
-    width:100%; min-width:0; padding:12px 14px; border:1px solid var(--line); border-radius:12px;
-    background:var(--fill); color:var(--ink); font-family:var(--body); font-size:15px; line-height:1.6;
-    min-height:132px; resize:vertical; display:block;
-    -webkit-user-select:text; user-select:text;
-  }
-  .overlay-text{min-height:78px;}
-  .export-text:focus{outline:none; border-color:var(--orange); box-shadow:0 0 0 3px color-mix(in srgb, var(--orange) 22%, transparent);}
-
   /* ── footer & toast ─────────────────────── */
   .foot{margin-top:30px; padding:0 4px; font-size:12px; line-height:1.65; color:var(--quiet);}
   .toast{
@@ -515,7 +483,6 @@
       <p class="d-body" id="detailBody"></p>
       <div class="d-tags" id="detailTags"></div>
       <div class="d-actions">
-        <button class="btn primary" id="detailExportBtn" type="button" data-action="export-detail">📸 인스타로 내보내기</button>
         <button class="btn ghost" id="detailEditBtn" type="button" data-action="edit-detail">수정</button>
       </div>
     </div>
@@ -555,10 +522,15 @@
       <div class="field">
         <span class="field-label">사진 · 영상</span>
         <div class="attach-row">
-          <label class="attach-btn" for="fFiles">
+          <label class="attach-btn" for="fPhotos">
             <svg class="glyph" aria-hidden="true"><use href="#diary-i-photo"></use></svg>
-            <span>사진·영상 붙이기</span>
-            <input type="file" id="fFiles" accept="image/*,video/*" multiple>
+            <span>사진 붙이기</span>
+            <input type="file" id="fPhotos" accept="image/*" multiple>
+          </label>
+          <label class="attach-btn" for="fVideos">
+            <svg class="glyph" aria-hidden="true"><use href="#diary-i-video"></use></svg>
+            <span>영상 붙이기</span>
+            <input type="file" id="fVideos" accept="video/*">
           </label>
         </div>
         <p class="attach-hint">사진은 최대 540px JPEG로 가볍게 줄여 저장하고, 영상은 이 기기의 저장소에 따로 보관해요.</p>
@@ -578,58 +550,6 @@
         </div>
       </div>
     </form>
-  </section>
-</div>
-
-<!-- ── 인스타로 내보내기 ───────────────────── -->
-<div class="overlay" id="exportOverlay" hidden>
-  <div class="scrim" data-close="export" aria-hidden="true"></div>
-  <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="exportSheetTitle" tabindex="-1">
-    <div class="sheet-grab" aria-hidden="true"></div>
-    <header class="sheet-head">
-      <h2 id="exportSheetTitle">인스타로 내보내기</h2>
-      <button class="close-btn" type="button" data-close="export" aria-label="닫기"><svg class="glyph" aria-hidden="true"><use href="#diary-i-x"></use></svg></button>
-    </header>
-
-    <div class="export-format" role="tablist" aria-label="내보내기 형식">
-      <button class="fmt-btn" id="fmtPost" type="button" role="tab" aria-selected="true" data-format="post">게시물 (4:5 피드 카드)</button>
-      <button class="fmt-btn" id="fmtReels" type="button" role="tab" aria-selected="false" data-format="reels">릴스 (9:16 세로 카드 / 영상)</button>
-    </div>
-
-    <section id="postPanel" class="export-panel">
-      <div class="export-preview"><img id="postPreview" alt="4:5 피드 카드 미리보기"></div>
-      <p class="export-meta" id="postMeta"></p>
-      <div class="export-actions">
-        <a class="btn primary" id="postDownload" href="#" download="diary-post.png">이미지 저장</a>
-      </div>
-    </section>
-
-    <section id="reelsPanel" class="export-panel" hidden>
-      <div class="export-preview is-reels"><img id="reelsPreview" alt="9:16 릴스 카드 미리보기"></div>
-      <p class="export-meta" id="reelsMeta"></p>
-      <div class="export-actions">
-        <a class="btn primary" id="reelsImageDownload" href="#" download="diary-reels.png">9:16 이미지 저장</a>
-        <a class="btn primary" id="reelsVideoDownload" href="#" download="diary-video.mp4" hidden>영상 저장</a>
-        <p class="media-note" id="reelsVideoNote" hidden></p>
-      </div>
-      <div class="export-block" id="overlayBlock" hidden>
-        <label class="export-label" for="overlayBox">9:16 자막 오버레이 텍스트</label>
-        <textarea class="export-text overlay-text" id="overlayBox" rows="3" spellcheck="false"></textarea>
-        <button class="btn ghost small" id="copyOverlayBtn" type="button">자막 복사</button>
-        <p class="export-meta" id="overlayNote" role="status" aria-live="polite"></p>
-      </div>
-    </section>
-
-    <div class="export-block">
-      <label class="export-label" for="captionBox">캡션 &amp; 해시태그</label>
-      <textarea class="export-text" id="captionBox" rows="7" spellcheck="false"></textarea>
-      <button class="btn ghost small" id="copyCaptionBtn" type="button">캡션 복사</button>
-      <p class="export-meta" id="copyNote" role="status" aria-live="polite"></p>
-    </div>
-
-    <div class="export-block">
-      <a class="btn outline small" id="assistantLink" href="prompt:하루 기록 미니앱에서 오늘 일기 인스타 게시물·릴스용으로 다듬어줘">AI 비서에게 맡기기</a>
-    </div>
   </section>
 </div>
 
@@ -674,21 +594,7 @@
   var KEY_DELETED = 'diary_deleted_';
   var MEDIA_DB = 'daily_diary_media';
   var MEDIA_STORE = 'videos';
-  var OVERLAY_IDS = { detail: 'detailOverlay', edit: 'editOverlay', export: 'exportOverlay' };
-
-  var BASE_HASHTAGS = ['#하루기록', '#일상기록'];
-  var KEYWORD_TAGS = [
-    ['카페', '#카페'], ['커피', '#커피'], ['산책', '#산책'], ['독서', '#독서'], ['책', '#책'],
-    ['요리', '#집밥'], ['홈파티', '#홈파티'], ['여행', '#여행'], ['가족', '#가족'], ['친구', '#친구'],
-    ['생일', '#생일'], ['선물', '#선물'], ['쇼핑', '#쇼핑'], ['영화', '#영화'], ['음악', '#음악'],
-    ['사진', '#사진'], ['운동', '#운동'], ['건강', '#건강'], ['빵', '#베이커리'], ['꽃', '#꽃'],
-    ['노을', '#노을'], ['주말', '#주말'], ['피크닉', '#피크닉'], ['베이커리', '#베이커리']
-  ];
-
-  var CARD_DISPLAY = 'Hahmlet, Georgia, "Apple SD Gothic Neo", serif';
-  var CARD_BODY = 'Pretendard, -apple-system, "Apple SD Gothic Neo", sans-serif';
-  var CARD_MONO = '"JetBrains Mono", ui-monospace, Menlo, monospace';
-  var CARD_EMOJI = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+  var OVERLAY_IDS = { detail: 'detailOverlay', edit: 'editOverlay' };
 
   /* ── 상태 ────────────────────────────────────────────────── */
   var currentView = 'timeline';
@@ -698,11 +604,6 @@
   var editId = null;            // null이면 새 기록
   var editMood = '';
   var editMedia = { photos: [], videos: [] };
-  var exportId = null;
-  var exportFormat = 'post';
-  var exportToken = 0;
-  var exportVideoUrl = null;
-  var captionTouched = false;
   var openOverlays = {};
   var detailVideoUrls = [];
   var toastTimer = null;
@@ -754,14 +655,6 @@
       if (seen[k]) continue;
       seen[k] = 1; out.push(t);
     }
-    return out;
-  }
-  function firstSentence(body){
-    var s = String(body == null ? '' : body).replace(/\s+/g, ' ').trim();
-    if (!s) return '';
-    var m = s.match(/^[^.!?…]+[.!?…]?/);
-    var out = (m ? m[0] : s).trim();
-    if (out.length > 64) out = out.slice(0, 63).trim() + '…';
     return out;
   }
   function makeTitleFromBody(body){
@@ -909,36 +802,70 @@
   }
 
   /* ── 사진 압축 · 영상 썸네일 ─────────────────────────────── */
-  function compressImage(file){
+  function drawSourceToJpeg(srcObj, w, h){
+    var scale = Math.min(1, 540 / Math.max(w, h));
+    var cw = Math.max(1, Math.round(w * scale));
+    var ch = Math.max(1, Math.round(h * scale));
+    var c = document.createElement('canvas');
+    c.width = cw; c.height = ch;
+    var x = c.getContext('2d');
+    x.fillStyle = '#FFFFFF'; x.fillRect(0, 0, cw, ch);
+    x.drawImage(srcObj, 0, 0, cw, ch);
+    return c.toDataURL('image/jpeg', 0.72);
+  }
+
+  function compressViaImage(src, cleanup){
     return new Promise(function(resolve, reject){
-      var url = URL.createObjectURL(file);
       var img = new Image();
       img.onload = function(){
         try {
           var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
           if (!w || !h) throw new Error('empty-image');
-          var scale = Math.min(1, 540 / Math.max(w, h));
-          var cw = Math.max(1, Math.round(w * scale));
-          var ch = Math.max(1, Math.round(h * scale));
-          var c = document.createElement('canvas');
-          c.width = cw; c.height = ch;
-          var x = c.getContext('2d');
-          x.fillStyle = '#FFFFFF'; x.fillRect(0, 0, cw, ch);
-          x.drawImage(img, 0, 0, cw, ch);
-          var out = c.toDataURL('image/jpeg', 0.72);
-          try { URL.revokeObjectURL(url); } catch(e){}
+          var out = drawSourceToJpeg(img, w, h);
+          if (cleanup) cleanup();
           resolve(out);
         } catch(err){
-          try { URL.revokeObjectURL(url); } catch(e2){}
+          if (cleanup) cleanup();
           reject(err);
         }
       };
       img.onerror = function(){
-        try { URL.revokeObjectURL(url); } catch(e){}
+        if (cleanup) cleanup();
         reject(new Error('image-load'));
       };
-      img.src = url;
+      img.src = src;
     });
+  }
+
+  async function compressImage(file){
+    if (typeof createImageBitmap === 'function') {
+      try {
+        var bmp = await createImageBitmap(file);
+        try {
+          var outBmp = drawSourceToJpeg(bmp, bmp.width, bmp.height);
+          try { if (bmp.close) bmp.close(); } catch(e){}
+          return outBmp;
+        } catch(e) {
+          try { if (bmp.close) bmp.close(); } catch(e2){}
+        }
+      } catch(e) {}
+    }
+    if (typeof FileReader !== 'undefined') {
+      try {
+        var dataUrl = await new Promise(function(resolve, reject){
+          var reader = new FileReader();
+          reader.onload = function(){
+            if (reader.result) resolve(String(reader.result));
+            else reject(new Error('empty-reader'));
+          };
+          reader.onerror = function(){ reject(new Error('file-read')); };
+          reader.readAsDataURL(file);
+        });
+        return await compressViaImage(dataUrl);
+      } catch(e) {}
+    }
+    var blobUrl = URL.createObjectURL(file);
+    return await compressViaImage(blobUrl, function(){ try { URL.revokeObjectURL(blobUrl); } catch(e){} });
   }
 
   function grabVideoThumb(file){
@@ -986,6 +913,16 @@
     });
   }
 
+  function detectMediaKind(f){
+    var type = (f && f.type) ? String(f.type).toLowerCase() : '';
+    if (type.indexOf('video/') === 0) return 'video';
+    if (type.indexOf('image/') === 0) return 'image';
+    var name = (f && f.name) ? String(f.name).toLowerCase() : '';
+    if (/\.(mp4|mov|m4v|webm|3gp|avi|mkv)$/.test(name)) return 'video';
+    if (/\.(jpe?g|png|webp|gif|heic|heif|bmp|avif)$/.test(name)) return 'image';
+    return '';
+  }
+
   async function handleFiles(fileList){
     var files = [];
     for (var i = 0; i < fileList.length; i++) files.push(fileList[i]);
@@ -993,22 +930,24 @@
     for (var j = 0; j < files.length; j++) {
       var f = files[j];
       var type = (f && f.type) ? f.type : '';
+      var kind = detectMediaKind(f);
       try {
-        if (type.indexOf('video/') === 0) {
+        if (kind === 'video') {
           var meta = await grabVideoThumb(f);
           var vid = 'v-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
           editMedia.videos.push({
             videoId: vid, thumb: meta.thumb, dur: meta.duration,
-            type: type, name: f.name || 'video', size: f.size || 0, blob: f
+            type: type || 'video/mp4', name: f.name || 'video', size: f.size || 0, blob: f
           });
-        } else if (type.indexOf('image/') === 0) {
+        } else if (kind === 'image') {
           var dataUrl = await compressImage(f);
           editMedia.photos.push(dataUrl);
         } else {
           showEditError('사진이나 영상 파일만 붙일 수 있어요.');
         }
       } catch (err) {
-        showEditError('파일을 불러오지 못했어요. 다른 사진·영상으로 다시 시도해 주세요.');
+        var detail = (err && err.message) ? err.message : 'unknown';
+        showEditError('파일을 불러오지 못했어요 (' + detail + (type ? ' · ' + type : '') + '). 다른 사진·영상으로 다시 시도해 주세요.');
       }
     }
     renderEditMedia();
@@ -1172,10 +1111,6 @@
     setTimeout(function(){ if (!ov.classList.contains('open')) ov.hidden = true; }, 300);
     if (!anyOverlayOpen()) document.body.classList.remove('locked');
     if (id === 'detailOverlay') { detailId = null; revokeDetailVideos(); }
-    if (id === 'exportOverlay') {
-      exportId = null; exportToken++;
-      if (exportVideoUrl) { try { URL.revokeObjectURL(exportVideoUrl); } catch(e){} exportVideoUrl = null; }
-    }
     if (id === 'editOverlay') { editId = null; editMedia = { photos: [], videos: [] }; }
   }
   function closeOverlayByKey(key){
@@ -1432,212 +1367,11 @@
     var fromDetail = detailId === id;
     closeOverlay('editOverlay');
     if (fromDetail) closeOverlay('detailOverlay');
-    if (exportId === id) closeOverlay('exportOverlay');
     renderAll();
     toast('기록을 지웠어요');
   }
 
-  /* ── 인스타 내보내기: 캡션 ───────────────────────────────── */
-  function buildHashtags(entry, fmt){
-    var out = [], seen = {};
-    function add(tag){
-      tag = normalizeTag(tag);
-      if (!tag) return;
-      var k = tag.toLowerCase();
-      if (seen[k]) return;
-      seen[k] = 1; out.push(tag);
-    }
-    (entry.tags || []).forEach(add);
-    var hay = (entry.title || '') + ' ' + (entry.body || '');
-    var derived = 0;
-    for (var i = 0; i < KEYWORD_TAGS.length && derived < 3; i++) {
-      var before = out.length;
-      if (hay.indexOf(KEYWORD_TAGS[i][0]) >= 0) add(KEYWORD_TAGS[i][1]);
-      if (out.length > before) derived++;
-    }
-    var dt = parseISO(entry.date);
-    if (dt) add('#' + (dt.getMonth() + 1) + '월' + dt.getDate() + '일');
-    for (var b = 0; b < BASE_HASHTAGS.length; b++) add(BASE_HASHTAGS[b]);
-    if (fmt === 'reels') { add('#릴스'); add('#릴스타그램'); }
-    return out.join(' ');
-  }
-  function buildCaption(entry, fmt){
-    var lines = [];
-    var t = String(entry.title || '').trim();
-    lines.push((entry.mood ? entry.mood + ' ' : '') + t);
-    var b = String(entry.body || '').trim();
-    if (b) { lines.push(''); lines.push(b); }
-    lines.push('');
-    lines.push(buildHashtags(entry, fmt));
-    return lines.join('\n');
-  }
-  function buildOverlayText(entry){
-    var lines = [];
-    var t = String(entry.title || '').trim();
-    var s = firstSentence(entry.body);
-    if (entry.mood) lines.push(entry.mood);
-    if (t) lines.push(t);
-    if (s && s !== t) lines.push(s);
-    return lines.join('\n');
-  }
-
-  /* ── 인스타 내보내기: 열기 · 전환 · 렌더 ─────────────────── */
-  function openExport(id){
-    var e = getEntry(id);
-    if (!e) return;
-    exportId = id;
-    exportFormat = 'post';
-    captionTouched = false;
-    $('fmtPost').setAttribute('aria-selected', 'true');
-    $('fmtReels').setAttribute('aria-selected', 'false');
-    $('postPanel').hidden = false;
-    $('reelsPanel').hidden = true;
-    $('copyNote').textContent = '';
-    $('overlayNote').textContent = '';
-    openOverlay('exportOverlay');
-    renderExport();
-  }
-
-  function setExportFormat(fmt){
-    fmt = (fmt === 'reels') ? 'reels' : 'post';
-    if (fmt === exportFormat) return;
-    exportFormat = fmt;
-    $('fmtPost').setAttribute('aria-selected', fmt === 'post' ? 'true' : 'false');
-    $('fmtReels').setAttribute('aria-selected', fmt === 'reels' ? 'true' : 'false');
-    $('postPanel').hidden = fmt !== 'post';
-    $('reelsPanel').hidden = fmt !== 'reels';
-    renderExport();
-  }
-
-  function videoExt(type){
-    var t = String(type || '').toLowerCase();
-    if (t.indexOf('quicktime') >= 0) return 'mov';
-    if (t.indexOf('webm') >= 0) return 'webm';
-    return 'mp4';
-  }
-
-  async function renderExport(){
-    var token = ++exportToken;
-    var e = exportId ? getEntry(exportId) : null;
-    if (!e) return;
-    var fmt = exportFormat;
-    if (!captionTouched) $('captionBox').value = buildCaption(e, fmt);
-    $('copyNote').textContent = '';
-    $('overlayNote').textContent = '';
-    if (fmt === 'post') {
-      var url = await renderPostCardDataURL(e);
-      if (token !== exportToken) return;
-      $('postPreview').src = url;
-      var dl = $('postDownload');
-      dl.href = url;
-      dl.download = 'diary-post-' + e.date + '.png';
-      var kind = (e.photos && e.photos.length) ? '첨부 사진' : ((e.videos && e.videos.length) ? '영상 첫 프레임' : '타이포 카드');
-      $('postMeta').textContent = kind + ' · 1080×1350 · 4:5 피드 카드';
-    } else {
-      if (e.videos && e.videos.length) {
-        await renderReelsVideoPanel(e, token);
-      } else {
-        var url2 = await renderReelsCardDataURL(e);
-        if (token !== exportToken) return;
-        $('reelsPreview').src = url2;
-        $('reelsMeta').textContent = ((e.photos && e.photos.length) ? '첨부 사진' : '타이포 카드') + ' · 1080×1920 · 9:16 릴스 커버/스토리';
-        var dl2 = $('reelsImageDownload');
-        dl2.href = url2;
-        dl2.download = 'diary-reels-' + e.date + '.png';
-        dl2.textContent = '9:16 이미지 저장';
-        dl2.hidden = false;
-        dl2.classList.remove('is-disabled');
-        $('reelsVideoDownload').hidden = true;
-        $('reelsVideoNote').hidden = true;
-        $('overlayBlock').hidden = true;
-      }
-    }
-  }
-
-  async function renderReelsVideoPanel(e, token){
-    var v = e.videos[0];
-    $('reelsPreview').src = v.thumb;
-    $('reelsMeta').textContent = '영상' + (v.dur ? ' ' + fmtDur(v.dur) : '') + ' · 9:16 세로';
-    $('reelsImageDownload').hidden = true;
-    var dl = $('reelsVideoDownload');
-    dl.hidden = false;
-    dl.classList.add('is-disabled');
-    dl.removeAttribute('href');
-    dl.download = 'diary-reels-' + e.date + '.' + videoExt(v.type);
-    dl.textContent = '영상 저장';
-    var note = $('reelsVideoNote');
-    note.hidden = false;
-    note.textContent = '영상 원본을 찾는 중…';
-    $('overlayBlock').hidden = false;
-    $('overlayBox').value = buildOverlayText(e);
-    $('overlayNote').textContent = '';
-    var blob = null;
-    try { blob = await idbGet(v.videoId); } catch(err){ blob = null; }
-    if (token !== exportToken) return;
-    if (exportVideoUrl) { try { URL.revokeObjectURL(exportVideoUrl); } catch(err){} exportVideoUrl = null; }
-    if (blob) {
-      exportVideoUrl = URL.createObjectURL(blob);
-      dl.href = exportVideoUrl;
-      dl.download = 'diary-reels-' + e.date + '.' + videoExt(v.type);
-      dl.classList.remove('is-disabled');
-      note.textContent = '원본 영상 파일을 그대로 저장해요. 자막은 아래 텍스트를 릴스 편집 화면에서 얹어 보세요.';
-    } else {
-      note.textContent = '이 영상 원본은 저장한 기기에만 있어요. 다른 기기에서는 썸네일로 9:16 커버를 저장할 수 있어요.';
-      var cover = await renderReelsCardDataURL(e, v.thumb);
-      if (token !== exportToken) return;
-      if (cover) {
-        $('reelsPreview').src = cover;
-        var dl2 = $('reelsImageDownload');
-        dl2.href = cover;
-        dl2.download = 'diary-reels-' + e.date + '.png';
-        dl2.textContent = '9:16 커버 이미지 저장';
-        dl2.hidden = false;
-        dl2.classList.remove('is-disabled');
-      }
-    }
-  }
-
-  /* ── 클립보드 복사 · 토스트 ──────────────────────────────── */
-  function fallbackCopy(text){
-    try {
-      var ta = document.createElement('textarea');
-      ta.value = text;
-      ta.setAttribute('readonly', '');
-      ta.style.position = 'fixed'; ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      var ok = document.execCommand ? document.execCommand('copy') : false;
-      document.body.removeChild(ta);
-      return !!ok;
-    } catch(e){ return false; }
-  }
-  function copyText(text, btn, noteEl, areaEl){
-    text = String(text == null ? '' : text);
-    function done(ok){
-      if (ok) {
-        if (btn) {
-          if (!btn.dataset.label) btn.dataset.label = btn.textContent;
-          btn.textContent = '복사했어요 ✓';
-          setTimeout(function(){
-            if (btn.dataset.label) btn.textContent = btn.dataset.label;
-          }, 1600);
-        }
-        if (noteEl) noteEl.textContent = '클립보드에 복사했어요. 인스타 앱에 붙여넣으면 돼요.';
-      } else {
-        // 이 화면에서는 클립보드 호출이 막힐 수 있어, 글상자 전체를 선택해 두고 길게 눌러 복사하도록 안내한다.
-        if (areaEl) { try { areaEl.focus(); areaEl.select(); } catch(e){} }
-        if (noteEl) noteEl.textContent = '이 화면에서는 자동 복사가 막혀 있어요. 글상자를 길게 눌러 「모두 선택 → 복사」해 주세요.';
-      }
-    }
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(function(){ done(true); }, function(){ done(fallbackCopy(text)); });
-      } else {
-        done(fallbackCopy(text));
-      }
-    } catch(e){ done(false); }
-  }
-
+  /* ── 토스트 ──────────────────────────────────────────────── */
   function toast(msg){
     var el = $('toast');
     if (!el) return;
@@ -1650,298 +1384,6 @@
       el.classList.remove('show');
       setTimeout(function(){ if (!el.classList.contains('show')) el.hidden = true; }, 250);
     }, 2200);
-  }
-
-  /* ── 캔버스 카드 렌더 ────────────────────────────────────── */
-  function cardPalette(){
-    var dark = false;
-    try { dark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches); } catch(e){}
-    if (dark) {
-      return {
-        paper: '#171513', ink: '#F0EAE0', quiet: '#B3A794', orange: '#EE7B56', orangeText: '#F18E6D',
-        frame: '#2C2723', hole: '#171513', weave: 'rgba(240,234,224,0.04)'
-      };
-    }
-    return {
-      paper: '#F6F1E7', ink: '#1F1C18', quiet: '#6E655A', orange: '#D9532F', orangeText: '#AE3D1F',
-      frame: '#1F1C18', hole: '#F6F1E7', weave: 'rgba(122,96,66,0.05)'
-    };
-  }
-
-  function rr(x, X, Y, W, H, r){
-    r = Math.max(0, Math.min(r, W / 2, H / 2));
-    x.beginPath();
-    x.moveTo(X + r, Y);
-    x.arcTo(X + W, Y, X + W, Y + H, r);
-    x.arcTo(X + W, Y + H, X, Y + H, r);
-    x.arcTo(X, Y + H, X, Y, r);
-    x.arcTo(X, Y, X + W, Y, r);
-    x.closePath();
-  }
-  function drawCover(x, img, X, Y, W, H){
-    var iw = img.naturalWidth || img.width || 1;
-    var ih = img.naturalHeight || img.height || 1;
-    var s = Math.max(W / iw, H / ih);
-    var sw = W / s, sh = H / s;
-    x.drawImage(img, (iw - sw) / 2, (ih - sh) / 2, sw, sh, X, Y, W, H);
-  }
-  function drawPerfRow(x, X, Y, W, pal){
-    x.fillStyle = pal.hole;
-    for (var px = X + 16; px + 22 <= X + W - 10; px += 42) {
-      rr(x, px, Y, 22, 10, 4);
-      x.fill();
-    }
-  }
-  function drawFilmPhoto(x, img, X, Y, W, H, pal){
-    rr(x, X, Y, W, H, 24);
-    x.fillStyle = pal.frame; x.fill();
-    drawPerfRow(x, X, Y + 8, W, pal);
-    drawPerfRow(x, X, Y + H - 19, W, pal);
-    var px = X + 18, py = Y + 28, pw = W - 36, ph = H - 56;
-    x.save();
-    rr(x, px, py, pw, ph, 8);
-    x.clip();
-    drawCover(x, img, px, py, pw, ph);
-    x.restore();
-  }
-
-  function ellipsize(x, line, maxW){
-    var s = String(line == null ? '' : line);
-    if (x.measureText(s).width <= maxW) return s;
-    while (s.length > 1 && x.measureText(s + '…').width > maxW) s = s.slice(0, -1);
-    return s.replace(/\s+$/, '') + '…';
-  }
-  function ellipsizeForce(x, line, maxW){
-    var s = String(line == null ? '' : line);
-    if (/…$/.test(s)) return s;
-    while (s.length > 1 && x.measureText(s + '…').width > maxW) s = s.slice(0, -1);
-    return s.replace(/\s+$/, '') + '…';
-  }
-  function fitOneLine(x, text, maxW){
-    return ellipsize(x, String(text == null ? '' : text).replace(/\s+/g, ' ').trim(), maxW);
-  }
-  function wrapLines(x, text, maxW, maxLines){
-    var s = String(text == null ? '' : text);
-    var out = [];
-    var paras = s.split(/\n/);
-    for (var p = 0; p < paras.length; p++) {
-      var para = paras[p];
-      if (para === '') { out.push(''); continue; }
-      var words = para.split(/\s+/).filter(function(w){ return w.length > 0; });
-      var line = '';
-      for (var i = 0; i < words.length; i++) {
-        var w = words[i];
-        var test = line ? line + ' ' + w : w;
-        if (x.measureText(test).width <= maxW) { line = test; continue; }
-        if (line) { out.push(line); line = ''; }
-        if (x.measureText(w).width <= maxW) { line = w; continue; }
-        var chunk = '';
-        for (var c = 0; c < w.length; c++) {
-          var ch = w.charAt(c);
-          if (chunk && x.measureText(chunk + ch).width > maxW) { out.push(chunk); chunk = ch; }
-          else chunk += ch;
-        }
-        line = chunk;
-      }
-      if (line) out.push(line);
-    }
-    if (maxLines > 0 && out.length > maxLines) {
-      out = out.slice(0, maxLines);
-      out[maxLines - 1] = ellipsizeForce(x, out[maxLines - 1], maxW);
-    }
-    return out;
-  }
-  function layoutTitle(x, text, family, weight, maxW, maxSize, minSize, maxLines){
-    var size = maxSize;
-    var lines = [];
-    while (size >= minSize) {
-      x.font = weight + ' ' + size + 'px ' + family;
-      lines = wrapLines(x, text, maxW, 0);
-      if (lines.length <= maxLines) break;
-      size -= 4;
-    }
-    if (size < minSize) {
-      size = minSize;
-      x.font = weight + ' ' + size + 'px ' + family;
-      lines = wrapLines(x, text, maxW, maxLines);
-    }
-    return { size: size, lines: lines };
-  }
-
-  function loadImage(src){
-    return new Promise(function(resolve, reject){
-      if (!src) { reject(new Error('no-src')); return; }
-      var im = new Image();
-      im.onload = function(){ resolve(im); };
-      im.onerror = function(){ reject(new Error('img-load')); };
-      im.src = src;
-    });
-  }
-  function firstVisual(entry){
-    var src = (entry.photos && entry.photos[0]) || (entry.videos && entry.videos[0] && entry.videos[0].thumb) || '';
-    if (!src) return Promise.resolve(null);
-    return loadImage(src).then(function(im){ return im; }, function(){ return null; });
-  }
-
-  async function renderPostCardDataURL(entry){
-    var W = 1080, H = 1350, M = 72;
-    var c = document.createElement('canvas');
-    c.width = W; c.height = H;
-    var x = c.getContext('2d');
-    var pal = cardPalette();
-    x.fillStyle = pal.paper; x.fillRect(0, 0, W, H);
-    x.fillStyle = pal.weave;
-    var gy, gx;
-    for (gy = 0; gy < H; gy += 8) x.fillRect(0, gy, W, 1);
-    for (gx = 0; gx < W; gx += 8) x.fillRect(gx, 0, 1, H);
-
-    x.textAlign = 'left'; x.textBaseline = 'alphabetic';
-    x.font = '500 32px ' + CARD_MONO; x.fillStyle = pal.ink;
-    x.fillText(fmtDotDate(entry.date), M, 108);
-    x.textAlign = 'right';
-    x.font = '600 32px ' + CARD_MONO; x.fillStyle = pal.orange;
-    x.fillText(frameTextOf(frameNumberOf(entry.id)), W - M, 108);
-    x.textAlign = 'left';
-
-    var visual = await firstVisual(entry);
-    var title = String(entry.title || '').trim() || '(제목 없음)';
-    var line = firstSentence(entry.body);
-    var tags = (entry.tags || []).join(' ');
-    var i, j;
-
-    if (visual) {
-      drawFilmPhoto(x, visual, M, 146, W - 2 * M, 690, pal);
-      var y = 146 + 690 + 92;
-      var t = layoutTitle(x, title, CARD_DISPLAY, '700', W - 2 * M, 62, 40, 2);
-      x.fillStyle = pal.ink; x.font = '700 ' + t.size + 'px ' + CARD_DISPLAY;
-      var lh = Math.round(t.size * 1.3);
-      for (i = 0; i < t.lines.length; i++) { x.fillText(t.lines[i], M, y); y += lh; }
-      y += 6;
-      if (line) {
-        x.font = '400 32px ' + CARD_BODY; x.fillStyle = pal.quiet;
-        var bl = wrapLines(x, line, W - 2 * M, 2);
-        for (j = 0; j < bl.length; j++) { x.fillText(bl[j], M, y); y += 46; }
-        y += 4;
-      }
-      if (tags) {
-        x.font = '600 28px ' + CARD_BODY; x.fillStyle = pal.orangeText;
-        x.fillText(fitOneLine(x, tags, W - 2 * M), M, y);
-      }
-    } else {
-      if (entry.mood) { x.font = '400 120px ' + CARD_EMOJI; x.fillStyle = pal.ink; x.fillText(entry.mood, M - 8, 332); }
-      var ty = 500;
-      var t2 = layoutTitle(x, title, CARD_DISPLAY, '700', W - 2 * M, 104, 60, 4);
-      x.fillStyle = pal.ink; x.font = '700 ' + t2.size + 'px ' + CARD_DISPLAY;
-      var lh2 = Math.round(t2.size * 1.28);
-      for (i = 0; i < t2.lines.length; i++) { x.fillText(t2.lines[i], M, ty); ty += lh2; }
-      ty += 8;
-      x.fillStyle = pal.orange; rr(x, M, ty, 96, 8, 4); x.fill();
-      ty += 92;
-      if (line) {
-        x.font = '400 40px ' + CARD_BODY; x.fillStyle = pal.quiet;
-        var bl2 = wrapLines(x, line, W - 2 * M, 3);
-        for (j = 0; j < bl2.length; j++) { x.fillText(bl2[j], M, ty); ty += 62; }
-        ty += 8;
-      }
-      if (tags) {
-        x.font = '600 32px ' + CARD_BODY; x.fillStyle = pal.orangeText;
-        x.fillText(fitOneLine(x, tags, W - 2 * M), M, ty);
-      }
-    }
-
-    var fy = H - 62;
-    if (entry.mood) { x.font = '400 40px ' + CARD_EMOJI; x.fillStyle = pal.ink; x.fillText(entry.mood, M - 4, fy + 2); }
-    x.font = '500 28px ' + CARD_DISPLAY; x.fillStyle = pal.quiet;
-    x.fillText('하루 기록', M + (entry.mood ? 52 : 0), fy);
-    x.textAlign = 'right';
-    x.fillStyle = pal.orange; x.beginPath(); x.arc(W - M - 10, fy - 9, 7, 0, Math.PI * 2); x.fill();
-    x.fillStyle = pal.quiet; x.font = '500 26px ' + CARD_MONO;
-    x.fillText(entry.date.replace(/-/g, '.'), W - M - 30, fy);
-    x.textAlign = 'left';
-    return c.toDataURL('image/png');
-  }
-
-  async function renderReelsCardDataURL(entry, visualOverride){
-    var W = 1080, H = 1920, M = 64;
-    var c = document.createElement('canvas');
-    c.width = W; c.height = H;
-    var x = c.getContext('2d');
-    var pal = cardPalette();
-    x.fillStyle = pal.paper; x.fillRect(0, 0, W, H);
-    x.fillStyle = pal.weave;
-    var gy, gx;
-    for (gy = 0; gy < H; gy += 8) x.fillRect(0, gy, W, 1);
-    for (gx = 0; gx < W; gx += 8) x.fillRect(gx, 0, 1, H);
-
-    x.textAlign = 'left'; x.textBaseline = 'alphabetic';
-    x.font = '500 34px ' + CARD_MONO; x.fillStyle = pal.ink;
-    x.fillText(fmtDotDate(entry.date), M, 128);
-    x.textAlign = 'right';
-    x.font = '600 34px ' + CARD_MONO; x.fillStyle = pal.orange;
-    x.fillText(frameTextOf(frameNumberOf(entry.id)), W - M, 128);
-    x.textAlign = 'left';
-
-    var visual;
-    if (visualOverride) {
-      visual = await loadImage(visualOverride).then(function(im){ return im; }, function(){ return null; });
-    } else {
-      visual = await firstVisual(entry);
-    }
-    var title = String(entry.title || '').trim() || '(제목 없음)';
-    var line = firstSentence(entry.body);
-    var tags = (entry.tags || []).join(' ');
-    var i, j;
-
-    if (visual) {
-      drawFilmPhoto(x, visual, M, 172, W - 2 * M, 980, pal);
-      var y = 172 + 980 + 104;
-      var t = layoutTitle(x, title, CARD_DISPLAY, '700', W - 2 * M, 92, 52, 3);
-      x.fillStyle = pal.ink; x.font = '700 ' + t.size + 'px ' + CARD_DISPLAY;
-      var lh = Math.round(t.size * 1.28);
-      for (i = 0; i < t.lines.length; i++) { x.fillText(t.lines[i], M, y); y += lh; }
-      y += 14;
-      if (line) {
-        x.font = '400 40px ' + CARD_BODY; x.fillStyle = pal.quiet;
-        var bl = wrapLines(x, line, W - 2 * M, 2);
-        for (j = 0; j < bl.length; j++) { x.fillText(bl[j], M, y); y += 58; }
-        y += 10;
-      }
-      if (tags) {
-        x.font = '600 34px ' + CARD_BODY; x.fillStyle = pal.orangeText;
-        x.fillText(fitOneLine(x, tags, W - 2 * M), M, y);
-      }
-    } else {
-      if (entry.mood) { x.font = '400 150px ' + CARD_EMOJI; x.fillStyle = pal.ink; x.fillText(entry.mood, M - 10, 470); }
-      var ty = 700;
-      var t2 = layoutTitle(x, title, CARD_DISPLAY, '700', W - 2 * M, 122, 68, 4);
-      x.fillStyle = pal.ink; x.font = '700 ' + t2.size + 'px ' + CARD_DISPLAY;
-      var lh2 = Math.round(t2.size * 1.26);
-      for (i = 0; i < t2.lines.length; i++) { x.fillText(t2.lines[i], M, ty); ty += lh2; }
-      ty += 8;
-      x.fillStyle = pal.orange; rr(x, M, ty, 112, 9, 4.5); x.fill();
-      ty += 104;
-      if (line) {
-        x.font = '400 44px ' + CARD_BODY; x.fillStyle = pal.quiet;
-        var bl2 = wrapLines(x, line, W - 2 * M, 3);
-        for (j = 0; j < bl2.length; j++) { x.fillText(bl2[j], M, ty); ty += 66; }
-        ty += 12;
-      }
-      if (tags) {
-        x.font = '600 36px ' + CARD_BODY; x.fillStyle = pal.orangeText;
-        x.fillText(fitOneLine(x, tags, W - 2 * M), M, ty);
-      }
-    }
-
-    var fy = H - 84;
-    if (entry.mood) { x.font = '400 46px ' + CARD_EMOJI; x.fillStyle = pal.ink; x.fillText(entry.mood, M - 4, fy + 2); }
-    x.font = '500 32px ' + CARD_DISPLAY; x.fillStyle = pal.quiet;
-    x.fillText('하루 기록', M + (entry.mood ? 60 : 0), fy);
-    x.textAlign = 'right';
-    x.fillStyle = pal.orange; x.beginPath(); x.arc(W - M - 10, fy - 10, 8, 0, Math.PI * 2); x.fill();
-    x.fillStyle = pal.quiet; x.font = '500 28px ' + CARD_MONO;
-    x.fillText(entry.date.replace(/-/g, '.'), W - M - 32, fy);
-    x.textAlign = 'left';
-    return c.toDataURL('image/png');
   }
 
   /* ── 보기 전환 · 달력 이동 ───────────────────────────────── */
@@ -1972,29 +1414,26 @@
   /* ── 이벤트 ──────────────────────────────────────────────── */
   function onDelegatedClick(ev){
     var el = ev.target;
-    var t = (el && el.closest) ? el.closest('[data-action], [data-close], [data-view], [data-format]') : null;
+    var t = (el && el.closest) ? el.closest('[data-action], [data-close], [data-view]') : null;
     if (!t) return;
     var v;
     v = t.getAttribute('data-close');
     if (v) { closeOverlayByKey(v); return; }
     v = t.getAttribute('data-view');
     if (v) { setView(v); return; }
-    v = t.getAttribute('data-format');
-    if (v) { setExportFormat(v); return; }
     var act = t.getAttribute('data-action');
     if (act === 'new-entry') { openNewEntry(todayISO()); }
     else if (act === 'open-entry') { openDetail(t.getAttribute('data-id')); }
     else if (act === 'cal-day') { selectCalDay(t.getAttribute('data-date')); }
     else if (act === 'add-date') { openNewEntry(t.getAttribute('data-date')); }
     else if (act === 'edit-detail') { if (detailId) openEdit(detailId); }
-    else if (act === 'export-detail') { if (detailId) openExport(detailId); }
     else if (act === 'pick-mood') { setEditMood(t.getAttribute('data-mood')); }
     else if (act === 'rm-draft') { removeDraft(t.getAttribute('data-kind'), Number(t.getAttribute('data-index'))); }
   }
 
   function onKeyDown(ev){
     if (ev.key === 'Escape') {
-      var order = ['exportOverlay', 'editOverlay', 'detailOverlay'];
+      var order = ['editOverlay', 'detailOverlay'];
       for (var i = 0; i < order.length; i++) {
         if (openOverlays[order[i]]) { closeOverlay(order[i]); if (ev.preventDefault) ev.preventDefault(); return; }
       }
@@ -2015,14 +1454,22 @@
     $('calPrev').addEventListener('click', function(){ calShift(-1); });
     $('calNext').addEventListener('click', function(){ calShift(1); });
     $('entryForm').addEventListener('submit', function(ev){ ev.preventDefault(); submitEditForm(); });
-    $('fFiles').addEventListener('change', function(ev){
-      var fl = ev.target.files;
-      if (!fl || !fl.length) return;
-      var arr = [];
-      for (var i = 0; i < fl.length; i++) arr.push(fl[i]);
-      try { ev.target.value = ''; } catch(e){}
-      handleFiles(arr);
-    });
+    function bindMediaInput(id){
+      var el = $(id);
+      if (!el) return;
+      el.addEventListener('change', function(ev){
+        var input = ev.target;
+        var fl = input.files;
+        if (!fl || !fl.length) return;
+        var arr = [];
+        for (var i = 0; i < fl.length; i++) arr.push(fl[i]);
+        Promise.resolve(handleFiles(arr)).finally(function(){
+          try { input.value = ''; } catch(e){}
+        });
+      });
+    }
+    bindMediaInput('fPhotos');
+    bindMediaInput('fVideos');
     $('deleteStart').addEventListener('click', function(){
       $('deleteStart').hidden = true;
       $('deleteConfirm').hidden = false;
@@ -2032,13 +1479,6 @@
       $('deleteConfirm').hidden = true;
       $('deleteStart').hidden = false;
     });
-    $('copyCaptionBtn').addEventListener('click', function(){
-      copyText($('captionBox').value, $('copyCaptionBtn'), $('copyNote'), $('captionBox'));
-    });
-    $('copyOverlayBtn').addEventListener('click', function(){
-      copyText($('overlayBox').value, $('copyOverlayBtn'), $('overlayNote'), $('overlayBox'));
-    });
-    $('captionBox').addEventListener('input', function(){ captionTouched = true; });
     document.addEventListener('click', onDelegatedClick);
     document.addEventListener('keydown', onKeyDown);
   }
